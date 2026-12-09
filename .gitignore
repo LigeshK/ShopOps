@@ -1,0 +1,29 @@
+# reference material (course code, backups) — never committed
+_reference/
+# secrets and local config
+.env
+.env.*
+!.env.example
+*.tfvars
+!*.tfvars.example
+.claude/settings.local.json
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+# node
+node_modules/
+dist/
+build/
+coverage/
+# os / editor
+.DS_Store
+Thumbs.db
