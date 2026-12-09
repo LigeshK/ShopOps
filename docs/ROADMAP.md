@@ -27,8 +27,8 @@ Goal: a secure, consistent, token-efficient Claude Code environment.
 |---|---|---|---|---|
 | M0-S01 | Review CLAUDE.md, docs map and rules; accept D11, D12 | 1 | Given the docs gap check, when Ligesh reviews the fixes, then D11/D12 are decided, every gap is closed or assigned to a story, and evidence is in docs/steps/M0-S01.md | Done |
 | M0-S02 | `.claude/settings.json`: tool allow/deny lists, AWS CLI read-only by default; MCP connectors, subagents and web tools denied unless approved (R8) | 1 | Restricted commands are blocked in a test session | Done |
-| M0-S03a | Node.js hooks (D13): risky-command guard (terraform apply/destroy, AWS writes, rm -rf, git write commands, wrapped forms) + audit log | 2 | Given hooks are registered, when a risky command runs directly or wrapped (`git -C`, `bash -c`, `pwsh -Command`, `cat .env`), then it is blocked, logged to `.claude/audit.log`, and block/allow self-tests pass | In Progress |
-| M0-S03b | Node.js hook (D13): secret scan on Write/Edit | 1 | Given the secret scan is registered, when a Write/Edit contains a secret, then it is blocked and logged; clean content passes; self-tests pass | To Do |
+| M0-S03a | Node.js hooks (D13): risky-command guard (terraform apply/destroy, AWS writes, rm -rf, git write commands, wrapped forms) + audit log | 2 | Given hooks are registered, when a risky command runs directly or wrapped (`git -C`, `bash -c`, `pwsh -Command`, `cat .env`), then it is blocked, logged to `.claude/audit.log`, and block/allow self-tests pass | Done |
+| M0-S03b | Node.js hook (D13): secret scan on Write/Edit | 1 | Given the secret scan is registered, when a Write/Edit contains a secret, then it is blocked and logged; clean content passes; self-tests pass | In Progress |
 | M0-S04 | Optional claude.ai reviewer project (docs/CLAUDE_AI_PROJECT.md) | 1 | Instructions only; no duplicated project docs | To Do |
 Done when: Claude understands the repo, follows the rules and works within the safety controls. Conventions and ADR guidance live in existing docs (PLAYBOOK, DECISIONS); add documents only with a clear purpose.
 
