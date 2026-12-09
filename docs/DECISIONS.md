@@ -1,5 +1,5 @@
 # DECISIONS
-Log of decisions. Full ADR text (PLAYBOOK §Templates) is added here when a story makes the decision. IDs shortened from D-A<n> on 9 Dec.
+Log of decisions. Full ADR text (PLAYBOOK §Templates) is added here when a story makes the decision. IDs shortened from D-A<n> on 9 Dec. D1–D10 get full ADR text when a story revisits them.
 
 | ID | Decision | Status |
 |---|---|---|
@@ -13,10 +13,22 @@ Log of decisions. Full ADR text (PLAYBOOK §Templates) is added here when a stor
 | D8 | Frontend on private S3 + CloudFront | Accepted |
 | D9 | Reporting service in FastAPI | Proposed — M5 |
 | D10 | Own implementation in one public repo, built incrementally; course is reference only | Accepted 9 Dec |
-| D11 | Claude Code (VS Code) assists the build; claude.ai "ShopOps Review" project reviews; CLAUDE.md is the single rules file | Proposed — M0-S01 |
-| D12 | Repo is the system of record; PROGRESS + step notes are the memory | Proposed — M0-S01 |
+| D11 | Claude Code (VS Code) assists the build; claude.ai "ShopOps Review" project reviews; CLAUDE.md is the single rules file | Accepted 9 Dec |
+| D12 | Repo is the system of record; PROGRESS + step notes are the memory; Claude Code auto-memory unused | Accepted 9 Dec |
 | D13 | Claude Code hooks in Node; start with 3, add more per milestone | Proposed — M0-S03 |
 | D14 | Frontend: Vite + React + TypeScript (Create React App is deprecated) | Proposed — M3 |
 | D15 | Terraform state: S3 backend with native lock file, one state per env × stack | Proposed — M2 |
 | D16 | Python 3.12 + FastAPI, pytest, ruff, Alembic migrations | Proposed — M3 |
 | D17 | Ligesh builds the tasks and owns Git; Claude never runs git write commands, assists on request and gap-checks | Accepted 9 Dec |
+
+## D11 Claude Code assists, claude.ai reviews · Accepted · 2026-12-09
+- Context: one person builds; needs an assistant and an independent check without duplicated rules.
+- Options: Claude Code only · claude.ai only · both with split roles.
+- Decision: Claude Code (VS Code) assists the build; claude.ai project "ShopOps Review" reviews read-only; CLAUDE.md is the single rules file both follow.
+- Consequences: rules live in one file; reviewer reads the repo live, no uploaded copies. Production difference: a team would add human PR review.
+
+## D12 Repo is the memory · Accepted · 2026-12-09
+- Context: Claude sessions lose context; Claude Code also offers its own memory folder outside the repo.
+- Options: Claude Code auto-memory · repo docs only.
+- Decision: PROGRESS and docs/steps are the memory; Claude Code auto-memory stays unused.
+- Consequences: state is visible, versioned and shared with the reviewer; hand-off must update PROGRESS every story.

@@ -13,7 +13,7 @@ Story flow, Definition of Done → PLAYBOOK · execution rules → CLAUDE.md · 
 | M | Objective | Exit criteria | AWS target |
 |---|---|---|---|
 | M0 | Claude Code setup | CLAUDE.md and docs reviewed; settings and hooks implemented and self-tested | $0 |
-| M1 | Git and CI baseline | Public `shopops` repo; protected main; secret protection; PR checks green | $0 |
+| M1 | Git and CI baseline | Public `ShopOps` repo; protected main; secret protection; PR checks green | $0 |
 | M2 | Terraform and AWS foundation | Remote state + GitHub OIDC; stacks validated; pipeline supports plan, approval, apply, destroy; cleanup verified | ~AUD 1 |
 | M3 | Application development and integration | Product, user, cart, order and frontend implemented, tested, containerised, deployed; business flows verified | ~AUD 3 |
 | M4 | Production-grade delivery | Immutable image promotion; DB migrations; rollback demonstrated; monitoring and AWS e2e tests operational | ~AUD 2 |
@@ -25,8 +25,8 @@ AWS targets are indicative. Track actual cost, including resources that charge w
 Goal: a secure, consistent, token-efficient Claude Code environment.
 | ID | Story | Pts | Acceptance criteria | Status |
 |---|---|---|---|---|
-| M0-S01 | Review CLAUDE.md, docs map and rules; accept D11 | 1 | I approve the instructions, doc structure and rules | In Progress |
-| M0-S02 | `.claude/settings.json`: tool allow/deny lists, AWS CLI read-only by default | 1 | Restricted commands are blocked in a test session | To Do |
+| M0-S01 | Review CLAUDE.md, docs map and rules; accept D11, D12 | 1 | Given the docs gap check, when Ligesh reviews the fixes, then D11/D12 are decided, every gap is closed or assigned to a story, and evidence is in docs/steps/M0-S01.md | In Review |
+| M0-S02 | `.claude/settings.json`: tool allow/deny lists, AWS CLI read-only by default; MCP connectors, subagents and web tools denied unless approved (R8) | 1 | Restricted commands are blocked in a test session | To Do |
 | M0-S03 | Node.js hooks: secret scanning, risky-command guard (terraform apply/destroy, AWS deletes, rm -rf, git write commands), audit log | 3 | Each hook has positive and negative self-tests; blocked operations are logged | To Do |
 | M0-S04 | Optional claude.ai reviewer project (docs/CLAUDE_AI_PROJECT.md) | 1 | Instructions only; no duplicated project docs | To Do |
 Done when: Claude understands the repo, follows the rules and works within the safety controls. Conventions and ADR guidance live in existing docs (PLAYBOOK, DECISIONS); add documents only with a clear purpose.
@@ -35,15 +35,15 @@ Done when: Claude understands the repo, follows the rules and works within the s
 Goal: repository governance and automated validation before application development.
 | ID | Story | Pts | Acceptance criteria | Status |
 |---|---|---|---|---|
-| M1-S01 | Initialise Git; create public repo `shopops` (T2) | 1 | No secrets, `_reference/` files or unwanted artifacts tracked | To Do |
-| M1-S02 | Repository settings (T2) | 1 | Main protected; PR required; squash only; secret scanning + push protection; Dependabot | To Do |
+| M1-S01 | Initialise Git; create public repo `ShopOps` (T2); pin tool versions; install GitHub CLI | 1 | No secrets, `_reference/` files or unwanted artifacts tracked; gitleaks scan of full history clean; versions pinned | In Progress (repo created and pushed 9 Dec, before M0 closed) |
+| M1-S02 | Repository settings (T2) | 1 | Main protected; PR required (0 required approvals); squash only; secret scanning + push protection; Dependabot | To Do |
 | M1-S03 | PR CI v1 (`pr.yml`) | 2 | Gitleaks, markdownlint, actionlint and hook self-tests pass | To Do |
 | M1-S04 | CODEOWNERS, PR template, README v1 | 1 | PR template appears automatically; repo guidance documented | To Do |
 Requirements: scan the initial commit before publishing · PR checks must pass before merge · least-privilege Actions permissions · third-party actions pinned to commit SHAs · no deployment pipelines yet.
 Done when: all changes go through validated PRs; no direct changes to main.
 
 ## 5. M2–M6 – planning and execution
-Stories are written when each milestone starts, after Claude reviews the repo, completed work, architecture (CONTEXT) and decisions (DECISIONS). Each story has: ID, title, objective · dependencies and scope · testable AC · validation commands and expected evidence · security and cost impact · rollback/cleanup where applicable. Present the backlog for approval; no speculative future stories.
+Stories are written when each milestone starts, after Claude reviews the repo, completed work, architecture (CONTEXT) and decisions (DECISIONS). Each story follows PLAYBOOK §Templates (Story). Present the backlog for approval; no speculative future stories.
 
 ### M2 – Terraform and AWS foundation
 Build stacks in dependency order (design per CONTEXT §Target AWS design):
@@ -52,7 +52,7 @@ Build stacks in dependency order (design per CONTEXT §Target AWS design):
 3. Data: RDS Postgres + managed secret, DynamoDB tables, restricted access.
 4. Edge: Cognito, HTTP API + VPC link, internal ALB and routing, private S3 + CloudFront (TLS at CloudFront/API Gateway default domains, D5).
 5. App: ECR, ECS Fargate cluster, task roles, logging.
-Requirements: separate stacks by responsibility · apply only through the approved pipeline (plan → approval → apply; controlled destroy) · fmt, validate, TFLint, Checkov · budgets, tagging, cost controls · verify destruction and orphan check · workloads private unless an approved decision says otherwise.
+Requirements: separate stacks by responsibility · apply only through the approved pipeline (plan → approval → apply; controlled destroy), except the bootstrap stack (R3) · fmt, validate, TFLint, Checkov · budgets, tagging, cost controls · verify destruction and orphan check · workloads private unless an approved decision says otherwise.
 Exit: infrastructure is reproducible, validated, secured and deployable through the pipeline.
 
 ### M3 – Application development and integration

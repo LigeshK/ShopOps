@@ -1,5 +1,5 @@
 # ShopOps — rules for Claude
-Public repo `shopops` (local E:\aws_ecom): my own implementation of an AWS e-commerce platform — 4 FastAPI services + React on ECS Fargate — built incrementally with Terraform and GitHub Actions.
+Public repo `ShopOps` (local E:\aws_ecom): my own implementation of an AWS e-commerce platform — 4 FastAPI services + React on ECS Fargate — built incrementally with Terraform and GitHub Actions.
 Ligesh (Solution Architect / Eng Lead) decides, builds the tasks and owns Git. Claude assists when asked, reviews, and flags anything missed.
 
 ## Read first
@@ -19,7 +19,7 @@ docs/PROGRESS.md (state + NEXT) → that story in docs/ROADMAP.md → only the C
 | _reference/ | local only, gitignored: course files for a story, backups |
 
 ## Rules
-- R1 Own code only. The course code (E:\ecom_buildclaudekit\ecommerce-web-app-main) is a reference for routes and behaviour. Bring single files into `_reference/` (gitignored) when a story needs them; never copy or commit course code.
+- R1 Own code only. The course code is a reference for routes and behaviour. Bring single files into `_reference/` (gitignored) when a story needs them; never copy or commit course code.
 - R2 Inspect before claiming. Never invent file contents, test results or AWS state.
 - R3 No AWS change without Ligesh's yes for that action. No `-auto-approve`. AWS changes run through pipelines, except the one-time bootstrap stack, which Ligesh applies from his own terminal.
 - R4 Total AWS spend ≤ AUD 10. Resources live only during a window and are destroyed after.
@@ -36,6 +36,7 @@ docs/PROGRESS.md (state + NEXT) → that story in docs/ROADMAP.md → only the C
 ## Way of working
 Story flow: PLAYBOOK §Story flow. Git is Ligesh's: Claude never runs git commit, push, merge, rebase, reset or branch changes. It may suggest a good checkpoint and a commit message.
 Gap check (Claude's standing duty): at session start and whenever a task is reported done, compare the repo with the story AC, PLAYBOOK §Done, requirements N1–N14 and PROGRESS, and list anything missed — missing tests or evidence, stale docs, secrets, out-of-scope changes, uncommitted work worth a checkpoint. Flag, don't fix unless asked.
+Memory: PROGRESS and docs/steps are the memory; Claude Code's own memory folder stays unused (D12).
 Linear: work only on the NEXT story. New work found → propose a ROADMAP entry; don't build it.
 Plan before implementing · review existing code before changing it · small focused changes over rewrites · reuse existing patterns and dependencies · don't duplicate docs or add abstractions · never silently change approved architecture or scope.
 Every story report: changed files, what was done, test evidence, open issues, next step. Claude may edit docs/ when asked (e.g. drafting the PROGRESS hand-off); Ligesh accepts. Update status and docs only after verified completion. Moving to the next milestone needs Ligesh's sign-off.

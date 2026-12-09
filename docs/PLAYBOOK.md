@@ -1,14 +1,14 @@
 # PLAYBOOK: how work is done
 
-## Story flow (Ligesh builds and owns Git; Claude assists and gap-checks)
+## Story flow (roles: CLAUDE.md)
 1. Start: read PROGRESS → NEXT story; check Ready.
 2. Plan: options + recommendation; files, resources, tests, cost, rollback → Ligesh approves (T1).
-3. Build: Ligesh builds; Claude helps when asked. Ligesh commits whenever he chooses (suggested format `type(<ID>): summary`).
+3. Build: Ligesh builds and commits; Claude helps when asked.
 4. Verify: run the checks for what changed; evidence mapped to AC → docs/steps/<ID>.md. Report anything NOT RUN; never skip silently.
 5. Gap check + review (Claude Code or the claude.ai reviewer): anything missed is listed before the story is closed.
 6. AWS stories only: deploy in a window (below).
 7. Hand-off: Claude drafts the PROGRESS update (state, NEXT, spend); Ligesh accepts it.
-Status: To Do → In Progress → In Review → Done.
+Status (recorded in the ROADMAP Status column): To Do → In Progress → In Review → Done.
 
 ## Ready / Done
 - Ready: AC in Given/When/Then · dependencies done · cost known · ≤5 files (else split) · approvals named.
@@ -21,7 +21,7 @@ Budget alerts at 50/80/100% only warn; destroying the resources is what stops sp
 ## Pipelines (GitHub Actions — added milestone by milestone)
 | Workflow | Trigger | Does | From |
 |---|---|---|---|
-| pr.yml | pull request | lint · unit tests · secret scan (gitleaks) · dependency audit (pip-audit, npm audit) · SAST (CodeQL) · IaC scan (tflint, checkov) · terraform plan as PR comment · image build + Trivy scan | M1, grows |
+| pr.yml | pull request | lint (markdownlint, actionlint) · hook self-tests · unit tests · secret scan (gitleaks) · dependency audit (pip-audit, npm audit) · SAST (CodeQL) · IaC scan (tflint, checkov) · terraform plan as PR comment · image build + Trivy scan | M1, grows |
 | infra.yml | manual / merge with infra changes | terraform plan to file → GitHub environment approval → apply that exact plan | M2 |
 | destroy.yml | manual, typed confirmation | destroy ai → app → data → edge/network (bootstrap kept) → orphan check | M2 |
 | build.yml | merge to main | build ARM64 images once, tag git SHA, push to ECR, SBOM | M3 |
@@ -40,7 +40,7 @@ Standards: OIDC only (separate read-only plan role and apply role) · `permissio
 
 ## Templates
 - ADR (DECISIONS): `D<nn> title · Proposed|Accepted · date · Context · Options · Decision · Consequences (+ production difference)`
-- Story: `<ID> · title · points · cost · deps · AC (Given/When/Then) · files`
+- Story: `<ID> · title · points · objective · deps · scope · AC (Given/When/Then) · validation commands + expected evidence · security + cost impact · rollback/cleanup · files`
 - Step note (docs/steps/<ID>.md): changed · evidence · debt · notes
 - Window log (docs/COST.md): `W<nn> date purpose · est AUD · apply ✔/✘ · destroy ✔ · orphans · actual AUD · total x/10`
 - T2 ask: `APPROVAL: action · env · cost ~AUD (pricing date) · reversible? · rollback`

@@ -2,10 +2,10 @@
 
 ## Facts
 - Goal: a deployable, industry-standard AWS e-commerce platform with a governed AI module, built in small verified stories.
-- Code: own implementation in the public GitHub repo `shopops` (local E:\aws_ecom). The course "Build eCommerce Application on AWS" is design reference only (D10).
+- Code: own implementation in the public GitHub repo `ShopOps` (local E:\aws_ecom). The course "Build eCommerce Application on AWS" is design reference only (D10).
 - AWS account: personal, paid (no Free Tier) · ap-southeast-2 · ≤ AUD 10 in total · resources exist only during short windows.
 - Environments: `local` (Docker, everyday development) and `dev` (AWS, only during windows). "Promote" means the image digest built and tested in CI is the one deployed.
-- Toolchain: Terraform ≥ 1.10, AWS CLI v2, Docker, Python 3.12, Node LTS (hooks, frontend), GitHub CLI. Exact versions pinned in M0/M1.
+- Toolchain: Terraform ≥ 1.10, AWS CLI v2, Docker, Python 3.12, Node LTS (hooks, frontend), GitHub CLI. Exact versions pinned in M1-S01.
 - End state (M6): README with diagrams · one-command local run · deploy and destroy only through pipelines · ADRs · runbooks · test, scan and cost evidence · demo recording.
 - Whiteboard: https://claude.ai/artifact/Tk9mGWYgSMsLAXh3xGYhQ1
 
@@ -39,14 +39,14 @@ Frontend: React SPA; Cognito sign-in; product list, cart, checkout, order histor
 - N7 No bastion or SSH; ECS Exec and smoke tests instead.
 - N8 Order events: DLQ + alarm (outbox later).
 - N9 No NAT gateway.
-- N10 No console changes: everything through Terraform and pipelines.
+- N10 No console changes: everything through Terraform and pipelines (the bootstrap stack is applied once by Ligesh, R3).
 - N11 API: route allow-list; JWT verified; user identity comes from the token `sub`, never from client headers.
 - N12 Config per environment (SSM / env vars); no hard-coded region, IDs or URLs.
 - N13 Placing an order is consistent: stock and order succeed or fail together.
 - N14 Seed data and images are our own or free-licence, and optimised (small files).
 
 ## Cost (USD, indicative, priced 2 Dec 2026 — re-price before each window)
-ALB ~0.025/hr + LCU · Fargate ~0.04/vCPU-hr + 0.0045/GB-hr (Sydney slightly higher) · RDS t4g.micro ~0.025/hr · public IPv4 0.005/hr each · no NAT. Target ≈ 0.12–0.13/hr with 4 tasks running.
+ALB ~0.025/hr + LCU · Fargate ~0.04/vCPU-hr + 0.0045/GB-hr (Sydney slightly higher) · RDS t4g.micro ~0.025/hr · public IPv4 0.005/hr each · no NAT. Target ≈ 0.12–0.13/hr with 4 tasks running. Convert to AUD at the current rate before each window; record rate and date in docs/COST.md.
 
 ## Open questions
 - Q4 Any notification beyond SNS email?
