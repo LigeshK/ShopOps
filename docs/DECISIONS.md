@@ -5,7 +5,7 @@ Log of decisions. Full ADR text (PLAYBOOK §Templates) is added here when a stor
 |---|---|---|
 | D1 | API path: HTTP API → VPC link → internal ALB | Accepted |
 | D2 | 4 services behind 1 ALB | Accepted |
-| D3 | Egress without NAT: public-IP tasks with SG ingress from ALB only (recommended) vs VPC endpoints | Open — M2 network story |
+| D3 | Egress without NAT: public-IP tasks with SG ingress from ALB only (not VPC endpoints: ~7 × 2 AZ ≈ USD 0.14/hr vs ~0.02/hr) | Accepted 9 Dec (ADR text in M2-S01) |
 | D4 | Order events: DLQ + alarm now, outbox later | Accepted |
 | D5 | No Route 53; CloudFront default domain | Accepted |
 | D6 | Course design (API Gateway + services) instead of a BFF | Accepted |
@@ -17,7 +17,7 @@ Log of decisions. Full ADR text (PLAYBOOK §Templates) is added here when a stor
 | D12 | Repo is the system of record; PROGRESS + step notes are the memory; Claude Code auto-memory unused | Accepted 9 Dec |
 | D13 | Claude Code hooks in Node, no dependencies: command guard, secret scan, audit log; guards fail closed; more per milestone | Accepted 9 Dec |
 | D14 | Frontend: Vite + React + TypeScript (Create React App is deprecated) | Proposed — M3 |
-| D15 | Terraform state: S3 backend with native lock file, one state per env × stack | Proposed — M2 |
+| D15 | Terraform state: S3 backend with native lock file, one state per env × stack | Accepted 9 Dec (ADR text in M2-S01) |
 | D16 | Python 3.12 + FastAPI, pytest, ruff, Alembic migrations | Proposed — M3 |
 | D17 | Ligesh builds the tasks and owns Git; Claude never runs git write commands, assists on request and gap-checks | Accepted 9 Dec |
 
@@ -55,3 +55,18 @@ Log of decisions. Full ADR text (PLAYBOOK §Templates) is added here when a stor
   - Regex misses some secrets; CI gitleaks is the backstop.
   - The audit log stays local only.
   - Production difference: a team would run central policy, e.g. managed settings, and use a shared secret scanner.
+
+## D3 Egress without NAT · Accepted · 2026-12-09
+- Context: Fargate tasks must pull images from ECR and reach CloudWatch Logs, Secrets Manager, DynamoDB and Cognito. A NAT gateway costs about USD 0.06/hr per AZ (N9 says no NAT). Budget is AUD 10 in total (R4).
+- Options:
+  - Public-IP tasks: tasks get a public IPv4 (USD 0.005/hr each); their security group allows ingress only from the ALB security group.
+  - VPC interface endpoints: about 7 services × 2 AZs ≈ USD 0.14/hr; tasks stay fully private.
+  - NAT gateway: ruled out by N9.
+- Decision: public-IP tasks. App subnets route 0.0.0.0/0 to the internet gateway; task security groups accept traffic only from the ALB security group; nothing listens publicly. DB subnets have no internet route. This is the "approved decision" that ROADMAP M2 allows for workloads not being fully private.
+- Consequences: about USD 0.02/hr for 4 tasks; outbound internet is open from tasks (no egress filtering), so security groups and least-privilege task roles (N1) carry the weight. Free gateway endpoints (S3, DynamoDB) can be considered in M2-S05 to keep that traffic on the AWS network. Production difference: tasks in private subnets behind NAT per AZ or interface endpoints, with egress control.
+
+## D15 Terraform state · Accepted · 2026-12-09
+- Context: state must be shared by Ligesh's terminal and GitHub Actions, locked during runs, and survive destroy windows. Terraform ≥ 1.10 supports S3 native locking (`use_lockfile`), so no DynamoDB lock table is needed.
+- Options: S3 + native lock file · S3 + DynamoDB lock table · HCP Terraform · local state.
+- Decision: one S3 bucket created by the bootstrap stack; `use_lockfile = true`; one state key per env × stack (`dev/<stack>.tfstate`). Bucket: versioning, SSE-S3, block public access, TLS-only policy, `prevent_destroy`. The bootstrap stack starts with local state and is migrated into the bucket after its first apply (`terraform init -migrate-state`).
+- Consequences: no extra lock table or cost; bucket outlives windows (kept with bootstrap); state may contain secrets' metadata, so bucket access is limited to the plan/apply roles and Ligesh. Production difference: state in a separate account with a KMS customer-managed key and cross-account roles.

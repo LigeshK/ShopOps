@@ -5,7 +5,7 @@
 - Code: own implementation in the public GitHub repo `ShopOps` (local E:\aws_ecom). The course "Build eCommerce Application on AWS" is design reference only (D10).
 - AWS account: personal, paid (no Free Tier) · ap-southeast-2 · ≤ AUD 10 in total · resources exist only during short windows.
 - Environments: `local` (Docker, everyday development) and `dev` (AWS, only during windows). "Promote" means the image digest built and tested in CI is the one deployed.
-- Toolchain: Terraform ≥ 1.10, AWS CLI v2, Docker, Python 3.12, Node LTS (hooks, frontend), GitHub CLI. Exact versions pinned in M1-S01.
+- Toolchain: Terraform ≥ 1.10, AWS CLI v2, Docker, Python 3.12, Node LTS (hooks, frontend). Exact versions pinned in M1-S01 (PLAYBOOK §Engineering standards).
 - End state (M6): README with diagrams · one-command local run · deploy and destroy only through pipelines · ADRs · runbooks · test, scan and cost evidence · demo recording.
 - Whiteboard: https://claude.ai/artifact/Tk9mGWYgSMsLAXh3xGYhQ1
 

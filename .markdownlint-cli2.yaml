@@ -1,0 +1,7 @@
+# markdownlint-cli2 config (M1-S03). Rules off only where they clash with the doc style.
+gitignore: true # skips _reference/ and other ignored files
+config:
+  default: true
+  MD013: false # line length: docs use long table rows and one-line facts
+  MD024:
+    siblings_only: true # same heading text allowed under different parents

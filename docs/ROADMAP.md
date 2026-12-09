@@ -21,7 +21,7 @@ Story flow, Definition of Done → PLAYBOOK · execution rules → CLAUDE.md · 
 | M6 | Showcase and decommission | Fresh-clone demo works from README; docs complete; billable resources destroyed; spend within AUD 10 | $0 |
 AWS targets are indicative. Track actual cost, including resources that charge while idle.
 
-## 3. M0 – Claude Code setup (current)
+## 3. M0 – Claude Code setup (Done 9 Dec, signed off by Ligesh)
 Goal: a secure, consistent, token-efficient Claude Code environment.
 | ID | Story | Pts | Acceptance criteria | Status |
 |---|---|---|---|---|
@@ -29,24 +29,24 @@ Goal: a secure, consistent, token-efficient Claude Code environment.
 | M0-S02 | `.claude/settings.json`: tool allow/deny lists, AWS CLI read-only by default; MCP connectors, subagents and web tools denied unless approved (R8) | 1 | Restricted commands are blocked in a test session | Done |
 | M0-S03a | Node.js hooks (D13): risky-command guard (terraform apply/destroy, AWS writes, rm -rf, git write commands, wrapped forms) + audit log | 2 | Given hooks are registered, when a risky command runs directly or wrapped (`git -C`, `bash -c`, `pwsh -Command`, `cat .env`), then it is blocked, logged to `.claude/audit.log`, and block/allow self-tests pass | Done |
 | M0-S03b | Node.js hook (D13): secret scan on Write/Edit | 1 | Given the secret scan is registered, when a Write/Edit contains a secret, then it is blocked and logged; clean content passes; self-tests pass | Done |
-| M0-S04 | Optional claude.ai reviewer project (docs/CLAUDE_AI_PROJECT.md) | 1 | Given the `ShopOps Review` project is set up from docs/CLAUDE_AI_PROJECT.md with no uploaded docs, when asked "Review M0-S03b", then it reads the live repo and returns PASS/FIX with file:line references | In Progress |
+| M0-S04 | Optional claude.ai reviewer project (docs/CLAUDE_AI_PROJECT.md) | 1 | Given the `ShopOps Review` project is set up from docs/CLAUDE_AI_PROJECT.md with no uploaded docs, when asked "Review M0-S03b", then it reads the live repo and returns PASS/FIX with file:line references | Done |
 Done when: Claude understands the repo, follows the rules and works within the safety controls. Conventions and ADR guidance live in existing docs (PLAYBOOK, DECISIONS); add documents only with a clear purpose.
 
-## 4. M1 – Git and CI baseline
+## 4. M1 – Git and CI baseline (signed off by Ligesh 9 Dec; closes when M1-S03 PR checks are green)
 Goal: repository governance and automated validation before application development.
 | ID | Story | Pts | Acceptance criteria | Status |
 |---|---|---|---|---|
-| M1-S01 | Initialise Git; create public repo `ShopOps` (T2); pin tool versions; install GitHub CLI | 1 | No secrets, `_reference/` files or unwanted artifacts tracked; gitleaks scan of full history clean; versions pinned | In Progress (repo created and pushed 9 Dec, before M0 closed) |
-| M1-S02 | Repository settings (T2) | 1 | Main protected; PR required (0 required approvals); squash only; secret scanning + push protection; Dependabot | To Do |
-| M1-S03 | PR CI v1 (`pr.yml`) | 2 | Gitleaks, markdownlint, actionlint and hook self-tests pass | To Do |
-| M1-S04 | CODEOWNERS, PR template, README v1 | 1 | PR template appears automatically; repo guidance documented | To Do |
+| M1-S01 | Initialise Git; create public repo `ShopOps` (T2); pin tool versions | 1 | No secrets, `_reference/` files or unwanted artifacts tracked; versions pinned (full-history gitleaks scan runs in M1-S03 CI; GitHub CLI dropped 9 Dec) | Done |
+| M1-S02 | Repository settings (T2) | 1 | Main protected; PR required (0 required approvals); squash only; secret scanning + push protection; Dependabot | Done |
+| M1-S03 | PR CI v1 (`pr.yml`) | 2 | Gitleaks, markdownlint, actionlint and hook self-tests pass | In Progress |
+| M1-S04 | README v1 (CODEOWNERS, PR template dropped 9 Dec) | 1 | README explains the project, architecture and how to run it | Moved to after M3 (Ligesh 9 Dec) |
 Requirements: scan the initial commit before publishing · PR checks must pass before merge · least-privilege Actions permissions · third-party actions pinned to commit SHAs · no deployment pipelines yet.
 Done when: all changes go through validated PRs; no direct changes to main.
 
 ## 5. M2–M6 – planning and execution
 Stories are written when each milestone starts, after Claude reviews the repo, completed work, architecture (CONTEXT) and decisions (DECISIONS). Each story follows PLAYBOOK §Templates (Story). Present the backlog for approval; no speculative future stories.
 
-### M2 – Terraform and AWS foundation
+### M2 – Terraform and AWS foundation (current)
 Build stacks in dependency order (design per CONTEXT §Target AWS design):
 1. Bootstrap: remote state + locking, GitHub OIDC roles, budgets.
 2. Network: VPC, subnets, routing, security groups; egress per D3.
@@ -55,6 +55,20 @@ Build stacks in dependency order (design per CONTEXT §Target AWS design):
 5. App: ECR, ECS Fargate cluster, task roles, logging.
 Requirements: separate stacks by responsibility · apply only through the approved pipeline (plan → approval → apply; controlled destroy), except the bootstrap stack (R3) · fmt, validate, TFLint, Checkov · budgets, tagging, cost controls · verify destruction and orphan check · workloads private unless an approved decision says otherwise.
 Exit: infrastructure is reproducible, validated, secured and deployable through the pipeline.
+
+Backlog approved by Ligesh 9 Dec (draft order; est. ~AUD 1 for M2):
+| ID | Story | Pts | Acceptance criteria | Status |
+|---|---|---|---|---|
+| M2-S01 | ADRs for D3 (egress) and D15 (Terraform state) | 1 | Given D3/D15 accepted, when written in DECISIONS per the ADR template, then context, options, decision, consequences and production difference are recorded | In Review |
+| M2-S02 | Bootstrap stack `infra/bootstrap`: state bucket, GitHub OIDC provider, plan role (read-only) + apply role (`dev` environment only), budget alerts 50/80/100% of AUD 10; `docs/COST.md` started | 2 | Given Ligesh applies from his terminal (R3), when `terraform plan` runs again, then no changes; bucket private, encrypted, versioned, TLS-only; roles trust only `LigeshK/ShopOps` | To Do |
+| M2-S03 | Terraform checks in `pr.yml`: fmt, validate, TFLint, Checkov, plan as PR comment via plan role | 2 | Given a PR touching `infra/`, when CI runs, then all checks pass and the plan is posted | To Do |
+| M2-S04 | `infra.yml` (plan to file → `dev` environment approval → apply that plan) + `destroy.yml` (typed confirmation, orphan check) | 2 | Given a merged infra change, when Ligesh approves, then the exact plan is applied; destroy leaves no tagged orphans | To Do |
+| M2-S05 | Network stack: VPC 10.10.0.0/16, 2 AZs, public/app/db subnets, IGW, routes, SGs referencing SGs (N3), egress per D3 | 2 | Given the stack is planned, when Checkov runs, then no 0.0.0.0/0 ingress except the edge; db subnets have no internet route | To Do |
+| M2-S06 | Data stack: RDS Postgres t4g.micro (private, managed secret, N2), DynamoDB products + cart (on-demand) | 2 | Given the stack is planned, then RDS is not public, accepts only app SGs, and its password exists only in Secrets Manager | To Do |
+| M2-S07a | Edge API: Cognito (SRP + refresh, N5), HTTP API + JWT authorizer, VPC link, internal ALB, route allow-list (N11) | 2 | Given the stack is planned, then the ALB is internal and only listed routes reach it | To Do |
+| M2-S07b | Edge web: private S3 + CloudFront with OAC (D5, D8) | 1 | Given the stack is planned, then the bucket blocks public access and only CloudFront can read it | To Do |
+| M2-S08 | App stack: ECR, ECS cluster, one IAM role per service (N1), log groups (short retention) | 2 | Given the stack is planned, then each service has its own least-privilege role; ECR tags immutable | To Do |
+| M2-S09 | AWS window W01: apply all stacks via pipeline → checks → destroy → orphan check → COST.md | 1 | Given Ligesh's T2 yes, when the window ends, then all stacks except bootstrap are destroyed, orphans 0, spend logged | To Do |
 
 ### M3 – Application development and integration
 Order: product → user → cart → order → React frontend. Define API contracts and integration expectations early (CONTEXT §Reference API contract), even though the frontend comes last.

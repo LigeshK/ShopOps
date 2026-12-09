@@ -32,6 +32,7 @@ Standards: OIDC only (separate read-only plan role and apply role) · `permissio
 - Local: one command (`docker compose up`) runs the services with Postgres and DynamoDB Local; M3 development needs no AWS.
 - Git (Ligesh's): Conventional Commits suggested (`type(<ID>): summary`); `_reference/` and secrets never committed.
 - Terraform: one stack per layer, each destroyable · one state per env × stack · plan to file, apply that file · tags on everything.
+- Tool versions (M1-S01): Node 24 (hooks; M1-S03 CI uses the same) · Terraform `~> 1.15` (set as `required_version` in each stack from M2) · Python not pinned until D16 (M3).
 - Containers: non-root · HEALTHCHECK · slim base · ARM64 · immutable tags.
 - Python: FastAPI, typed models, pytest + httpx, ruff, Alembic migrations.
 - Frontend: lint + build in CI; config injected per environment at build time.
