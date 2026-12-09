@@ -25,8 +25,8 @@ AWS targets are indicative. Track actual cost, including resources that charge w
 Goal: a secure, consistent, token-efficient Claude Code environment.
 | ID | Story | Pts | Acceptance criteria | Status |
 |---|---|---|---|---|
-| M0-S01 | Review CLAUDE.md, docs map and rules; accept D11, D12 | 1 | Given the docs gap check, when Ligesh reviews the fixes, then D11/D12 are decided, every gap is closed or assigned to a story, and evidence is in docs/steps/M0-S01.md | In Review |
-| M0-S02 | `.claude/settings.json`: tool allow/deny lists, AWS CLI read-only by default; MCP connectors, subagents and web tools denied unless approved (R8) | 1 | Restricted commands are blocked in a test session | To Do |
+| M0-S01 | Review CLAUDE.md, docs map and rules; accept D11, D12 | 1 | Given the docs gap check, when Ligesh reviews the fixes, then D11/D12 are decided, every gap is closed or assigned to a story, and evidence is in docs/steps/M0-S01.md | Done |
+| M0-S02 | `.claude/settings.json`: tool allow/deny lists, AWS CLI read-only by default; MCP connectors, subagents and web tools denied unless approved (R8) | 1 | Restricted commands are blocked in a test session | Done |
 | M0-S03 | Node.js hooks: secret scanning, risky-command guard (terraform apply/destroy, AWS deletes, rm -rf, git write commands), audit log | 3 | Each hook has positive and negative self-tests; blocked operations are logged | To Do |
 | M0-S04 | Optional claude.ai reviewer project (docs/CLAUDE_AI_PROJECT.md) | 1 | Instructions only; no duplicated project docs | To Do |
 Done when: Claude understands the repo, follows the rules and works within the safety controls. Conventions and ADR guidance live in existing docs (PLAYBOOK, DECISIONS); add documents only with a clear purpose.
