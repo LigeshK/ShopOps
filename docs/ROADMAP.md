@@ -30,6 +30,7 @@ Goal: a secure, consistent, token-efficient Claude Code environment.
 | M0-S03a | Node.js hooks (D13): risky-command guard (terraform apply/destroy, AWS writes, rm -rf, git write commands, wrapped forms) + audit log | 2 | Given hooks are registered, when a risky command runs directly or wrapped (`git -C`, `bash -c`, `pwsh -Command`, `cat .env`), then it is blocked, logged to `.claude/audit.log`, and block/allow self-tests pass | Done |
 | M0-S03b | Node.js hook (D13): secret scan on Write/Edit | 1 | Given the secret scan is registered, when a Write/Edit contains a secret, then it is blocked and logged; clean content passes; self-tests pass | Done |
 | M0-S04 | Optional claude.ai reviewer project (docs/CLAUDE_AI_PROJECT.md) | 1 | Given the `ShopOps Review` project is set up from docs/CLAUDE_AI_PROJECT.md with no uploaded docs, when asked "Review M0-S03b", then it reads the live repo and returns PASS/FIX with file:line references | Done |
+| M0-S05 | Dev readiness: allow safe dev/check commands, deny `docker push`/`login`, ignore `tfplan` (added 9 Dec, after M0 sign-off) | 1 | Given the settings change, when hook self-tests run, then all pass and allowed commands need no prompt | Done |
 Done when: Claude understands the repo, follows the rules and works within the safety controls. Conventions and ADR guidance live in existing docs (PLAYBOOK, DECISIONS); add documents only with a clear purpose.
 
 ## 4. M1 – Git and CI baseline (signed off by Ligesh 9 Dec; closes when M1-S03 PR checks are green)
@@ -37,7 +38,7 @@ Goal: repository governance and automated validation before application developm
 | ID | Story | Pts | Acceptance criteria | Status |
 |---|---|---|---|---|
 | M1-S01 | Initialise Git; create public repo `ShopOps` (T2); pin tool versions | 1 | No secrets, `_reference/` files or unwanted artifacts tracked; versions pinned (full-history gitleaks scan runs in M1-S03 CI; GitHub CLI dropped 9 Dec) | Done |
-| M1-S02 | Repository settings (T2) | 1 | Main protected; PR required (0 required approvals); squash only; secret scanning + push protection; Dependabot | Done |
+| M1-S02 | Repository settings (T2) | 1 | Main protected; PR required (0 required approvals); squash only; secret scanning + push protection; Dependabot | In Progress (reopened 9 Dec: direct push to main accepted, f4e4944) |
 | M1-S03 | PR CI v1 (`pr.yml`) | 2 | Gitleaks, markdownlint, actionlint and hook self-tests pass | In Progress |
 | M1-S04 | README v1 (CODEOWNERS, PR template dropped 9 Dec) | 1 | README explains the project, architecture and how to run it | Moved to after M3 (Ligesh 9 Dec) |
 Requirements: scan the initial commit before publishing · PR checks must pass before merge · least-privilege Actions permissions · third-party actions pinned to commit SHAs · no deployment pipelines yet.
@@ -59,8 +60,8 @@ Exit: infrastructure is reproducible, validated, secured and deployable through 
 Backlog approved by Ligesh 9 Dec (draft order; est. ~AUD 1 for M2):
 | ID | Story | Pts | Acceptance criteria | Status |
 |---|---|---|---|---|
-| M2-S01 | ADRs for D3 (egress) and D15 (Terraform state) | 1 | Given D3/D15 accepted, when written in DECISIONS per the ADR template, then context, options, decision, consequences and production difference are recorded | In Review |
-| M2-S02 | Bootstrap stack `infra/bootstrap`: state bucket, GitHub OIDC provider, plan role (read-only) + apply role (`dev` environment only), budget alerts 50/80/100% of AUD 10; `docs/COST.md` started | 2 | Given Ligesh applies from his terminal (R3), when `terraform plan` runs again, then no changes; bucket private, encrypted, versioned, TLS-only; roles trust only `LigeshK/ShopOps` | To Do |
+| M2-S01 | ADRs for D3 (egress) and D15 (Terraform state) | 1 | Given D3/D15 accepted, when written in DECISIONS per the ADR template, then context, options, decision, consequences and production difference are recorded | Done |
+| M2-S02 | Bootstrap stack `infra/bootstrap`: state bucket, GitHub OIDC provider, plan role (read-only) + apply role (`dev` environment only), budget alerts 50/80/100% of AUD 10; `docs/COST.md` started | 2 | Given Ligesh applies from his terminal (R3), when `terraform plan` runs again, then no changes; bucket private, encrypted, versioned, TLS-only; roles trust only `LigeshK/ShopOps` | In Progress |
 | M2-S03 | Terraform checks in `pr.yml`: fmt, validate, TFLint, Checkov, plan as PR comment via plan role | 2 | Given a PR touching `infra/`, when CI runs, then all checks pass and the plan is posted | To Do |
 | M2-S04 | `infra.yml` (plan to file → `dev` environment approval → apply that plan) + `destroy.yml` (typed confirmation, orphan check) | 2 | Given a merged infra change, when Ligesh approves, then the exact plan is applied; destroy leaves no tagged orphans | To Do |
 | M2-S05 | Network stack: VPC 10.10.0.0/16, 2 AZs, public/app/db subnets, IGW, routes, SGs referencing SGs (N3), egress per D3 | 2 | Given the stack is planned, when Checkov runs, then no 0.0.0.0/0 ingress except the edge; db subnets have no internet route | To Do |
